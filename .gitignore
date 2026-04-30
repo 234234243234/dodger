@@ -1,0 +1,12 @@
+# Build outputs
+build/
+.gradle/
+*.apk
+*.ap_
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
