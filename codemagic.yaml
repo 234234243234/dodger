@@ -1,15 +1,24 @@
+# language: yaml, file: codemagic.yaml, target: Codemagic
+# [crez]
 workflows:
   android-app:
     name: Android App
     instance_type: mac_mini_m1
     environment:
-      java: 11
+      java: 17
+    # [crez]
     scripts:
       - name: Set Android SDK location
         script: echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
-      - name: Make Gradle wrapper executable
-        script: chmod +x ./gradlew
       - name: Build Android app
-        script: ./gradlew assembleDebug
+        script: |
+          set -e
+          P=gradle/wrapper/gradle-wrapper.properties
+          URL=$(grep '^distributionUrl' "$P" 2>/dev/null | cut -d= -f2- | sed 's/\\//g' | tr -d '\r' || true)
+          URL=${URL:-https://services.gradle.org/distributions/gradle-8.9-bin.zip}
+          curl -fsSL "$URL" -o /tmp/gradle.zip
+          unzip -qo /tmp/gradle.zip -d /tmp/gradle
+          /tmp/gradle/gradle-*/bin/gradle assembleDebug
     artifacts:
       - app/build/outputs/apk/debug/*.apk
+# [crez]
